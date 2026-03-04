@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard — Nassaa Uth Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--neon-blue:#00d4ff;--neon-purple:#b200ff;--neon-pink:#ff0099;--neon-green:#00ff88;--gold:#ffd700;--bg-deep:#030508;--bg-dark:#060c14;}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg-deep);color:#e0f4ff;font-family:'Rajdhani',sans-serif;overflow-x:hidden;}
+
+/* LOGIN */
+#login-screen{position:fixed;inset:0;background:#000;z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2rem;transition:opacity .6s ease,visibility .6s;}
+#login-screen.hidden{opacity:0;visibility:hidden;pointer-events:none;}
+.login-box{background:rgba(0,10,25,.95);border:1px solid rgba(0,212,255,.25);border-radius:20px;padding:3rem 2.5rem;width:100%;max-width:420px;text-align:center;position:relative;overflow:hidden;}
+.login-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--neon-blue),var(--neon-purple),transparent);}
+.login-logo{font-family:'Orbitron',monospace;font-weight:900;font-size:1.3rem;letter-spacing:.12em;background:linear-gradient(135deg,var(--neon-blue),var(--neon-purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:.3rem;}
+.login-sub{font-family:'Share Tech Mono',monospace;font-size:.72rem;letter-spacing:.2em;color:rgba(200,230,255,.3);margin-bottom:2rem;}
+.login-input{width:100%;padding:.9rem 1.1rem;border-radius:8px;background:rgba(0,212,255,.06);border:1px solid rgba(0,212,255,.2);color:#e0f4ff;font-family:'Rajdhani',sans-serif;font-size:1rem;outline:none;margin-bottom:1rem;transition:all .3s;}
+.login-input:focus{border-color:var(--neon-blue);box-shadow:0 0 0 3px rgba(0,212,255,.1);}
+.login-btn{width:100%;padding:.9rem;border-radius:8px;background:linear-gradient(135deg,var(--neon-blue),var(--neon-purple));border:none;color:#fff;font-family:'Orbitron',monospace;font-size:.85rem;font-weight:700;letter-spacing:.12em;cursor:pointer;transition:all .35s;}
+.login-btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,212,255,.4);}
+.login-err{color:var(--neon-pink);font-size:.82rem;margin-top:.8rem;display:none;}
+
+/* LAYOUT */
+#admin-app{display:none;min-height:100vh;}
+#admin-app.visible{display:flex;}
+
+/* SIDEBAR */
+.sidebar{width:250px;background:rgba(0,5,15,.97);border-right:1px solid rgba(0,212,255,.1);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;transition:transform .3s cubic-bezier(.4,0,.2,1);}
+.sidebar-logo{padding:1.6rem 1.5rem;border-bottom:1px solid rgba(0,212,255,.08);}
+.sidebar-logo-main{font-family:'Orbitron',monospace;font-weight:900;font-size:.9rem;letter-spacing:.1em;background:linear-gradient(135deg,var(--neon-blue),var(--neon-purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.sidebar-logo-sub{font-family:'Share Tech Mono',monospace;font-size:.6rem;letter-spacing:.2em;color:rgba(200,230,255,.25);margin-top:.2rem;}
+.sidebar-nav{padding:.8rem 0;flex:1;overflow-y:auto;}
+.sidebar-section-label{padding:.5rem 1.2rem .2rem;font-family:'Share Tech Mono',monospace;font-size:.6rem;letter-spacing:.25em;color:rgba(200,230,255,.2);text-transform:uppercase;margin-top:.5rem;}
+.sidebar-item{display:flex;align-items:center;gap:.85rem;padding:.72rem 1.4rem;font-family:'Rajdhani',sans-serif;font-weight:600;font-size:.88rem;letter-spacing:.05em;color:rgba(200,230,255,.45);cursor:pointer;transition:all .22s;position:relative;text-transform:uppercase;user-select:none;}
+.sidebar-item:hover{color:var(--neon-blue);background:rgba(0,212,255,.06);}
+.sidebar-item.active{color:var(--neon-blue);background:rgba(0,212,255,.1);}
+.sidebar-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--neon-blue),var(--neon-purple));border-radius:0 2px 2px 0;}
+.sb-icon{font-size:1.05rem;width:20px;text-align:center;flex-shrink:0;}
+.sb-badge{margin-left:auto;background:var(--neon-pink);color:#fff;font-family:'Share Tech Mono',monospace;font-size:.58rem;padding:.15rem .45rem;border-radius:8px;min-width:18px;text-align:center;}
+.sb-badge.blue{background:var(--neon-blue);}
+.sidebar-footer{padding:1.1rem 1.4rem;border-top:1px solid rgba(0,212,255,.08);display:flex;align-items:center;gap:.8rem;}
+.admin-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--neon-blue),var(--neon-purple));display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0;}
+.admin-info-name{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.88rem;color:#fff;}
+.admin-info-role{font-size:.68rem;color:var(--neon-blue);font-family:'Share Tech Mono',monospace;}
+.logout-btn{margin-left:auto;background:none;border:none;color:rgba(200,230,255,.25);cursor:pointer;font-size:1rem;transition:color .3s;padding:.2rem;}
+.logout-btn:hover{color:var(--neon-pink);}
+
+/* MAIN */
+.admin-main{margin-left:250px;flex:1;min-height:100vh;display:flex;flex-direction:column;}
+.admin-topbar{padding:1rem 2rem;border-bottom:1px solid rgba(0,212,255,.08);background:rgba(0,5,15,.85);backdrop-filter:blur(20px);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+.topbar-left{display:flex;align-items:center;gap:1rem;}
+.mobile-toggle{display:none;background:none;border:none;color:var(--neon-blue);font-size:1.3rem;cursor:pointer;}
+.topbar-title{font-family:'Orbitron',monospace;font-size:.95rem;font-weight:700;color:#fff;}
+.topbar-right{display:flex;align-items:center;gap:1rem;}
+.topbar-clock{font-family:'Share Tech Mono',monospace;font-size:.8rem;color:var(--neon-blue);background:rgba(0,212,255,.06);padding:.4rem .9rem;border-radius:6px;border:1px solid rgba(0,212,255,.18);}
+.topbar-btn{padding:.45rem 1.1rem;border-radius:6px;background:rgba(0,212,255,.07);border:1px solid rgba(0,212,255,.2);color:var(--neon-blue);font-family:'Orbitron',monospace;font-size:.68rem;font-weight:700;letter-spacing:.08em;cursor:pointer;transition:all .3s;text-decoration:none;display:inline-flex;align-items:center;gap:.4rem;}
+.topbar-btn:hover{background:rgba(0,212,255,.18);box-shadow:0 0 16px rgba(0,212,255,.2);}
+
+.admin-content{padding:1.8rem 2rem;flex:1;}
+
+/* PAGES */
+.admin-page{display:none;}
+.admin-page.active{display:block;animation:pageIn .32s cubic-bezier(.4,0,.2,1);}
+@keyframes pageIn{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+/* STATS CARDS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1.2rem;margin-bottom:2rem;}
+.stat-card{padding:1.6rem 1.5rem;border-radius:14px;border:1px solid rgba(0,212,255,.1);background:rgba(0,212,255,.03);position:relative;overflow:hidden;transition:all .35s cubic-bezier(.4,0,.2,1);cursor:default;}
+.stat-card:hover{transform:translateY(-5px);box-shadow:0 14px 40px rgba(0,212,255,.1);}
+.stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.stat-card.blue::after{background:linear-gradient(90deg,var(--neon-blue),var(--neon-purple));}
+.stat-card.green::after{background:linear-gradient(90deg,var(--neon-green),var(--neon-blue));}
+.stat-card.pink::after{background:linear-gradient(90deg,var(--neon-pink),var(--neon-purple));}
+.stat-card.gold::after{background:linear-gradient(90deg,var(--gold),var(--neon-pink));}
+.stat-icon{font-size:1.8rem;margin-bottom:.7rem;}
+.stat-num{font-family:'Orbitron',monospace;font-size:2rem;font-weight:900;margin-bottom:.15rem;line-height:1;}
+.stat-card.blue .stat-num{background:linear-gradient(135deg,var(--neon-blue),var(--neon-purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.stat-card.green .stat-num{background:linear-gradient(135deg,var(--neon-green),var(--neon-blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.stat-card.pink .stat-num{background:linear-gradient(135deg,var(--neon-pink),var(--neon-purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.stat-card.gold .stat-num{background:linear-gradient(135deg,var(--gold),var(--neon-pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.stat-label{font-family:'Share Tech Mono',monospace;font-size:.68rem;letter-spacing:.15em;color:rgba(200,230,255,.35);text-transform:uppercase;margin-bottom:.3rem;}
+.stat-change{font-size:.78rem;color:var(--neon-green);}
+.stat-change.down{color:var(--neon-pink);}
+
+/* CHARTS ROW */
+.charts-row{display:grid;grid-template-columns:1.8fr 1fr;gap:1.5rem;margin-bottom:2rem;}
+.chart-card{padding:1.6rem;border-radius:14px;border:1px solid rgba(0,212,255,.1);background:rgba(0,212,255,.03);}
+.chart-title{font-family:'Orbitron',monospace;font-size:.82rem;font-weight:700;color:#fff;margin-bottom:.2rem;}
+.chart-sub{font-family:'Share Tech Mono',monospace;font-size:.65rem;color:rgba(200,230,255,.3);letter-spacing:.1em;margin-bottom:1.4rem;}
+.bar-chart{display:flex;align-items:flex-end;gap:.6rem;height:130px;padding-bottom:0;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:.4rem;height:100%;}
+.bar-inner{width:100%;position:relative;border-radius:4px 4px 0 0;transition:height 1.2s cubic-bezier(.4,0,.2,1);cursor:pointer;min-height:4px;}
+.bar-inner:hover::after{content:attr(data-tip);position:absolute;top:-2rem;left:50%;transform:translateX(-50%);font-family:'Share Tech Mono',monospace;font-size:.6rem;color:#fff;background:rgba(0,10,25,.9);padding:.25rem .5rem;border-radius:4px;white-space:nowrap;border:1px solid rgba(0,212,255,.3);}
+.bar-lbl{font-family:'Share Tech Mono',monospace;font-size:.58rem;color:rgba(200,230,255,.3);text-align:center;}
+.donut-section{display:flex;align-items:center;gap:1.5rem;}
+.donut-svg{flex-shrink:0;}
+.donut-legend{display:flex;flex-direction:column;gap:.55rem;flex:1;}
+.leg-item{display:flex;align-items:center;gap:.6rem;font-size:.8rem;}
+.leg-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.leg-label{color:rgba(200,230,255,.6);flex:1;}
+.leg-pct{font-family:'Share Tech Mono',monospace;font-size:.72rem;color:#fff;}
+
+/* TABLES */
+.table-card{padding:1.6rem;border-radius:14px;border:1px solid rgba(0,212,255,.1);background:rgba(0,212,255,.03);margin-bottom:1.5rem;}
+.table-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.4rem;flex-wrap:wrap;gap:.8rem;}
+.table-title{font-family:'Orbitron',monospace;font-size:.85rem;font-weight:700;color:#fff;}
+.table-controls{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;}
+.tbl-search{padding:.48rem .85rem;border-radius:6px;background:rgba(0,212,255,.06);border:1px solid rgba(0,212,255,.18);color:#e0f4ff;font-family:'Rajdhani',sans-serif;font-size:.88rem;outline:none;width:200px;transition:all .3s;}
+.tbl-search:focus{border-color:var(--neon-blue);}
+.tbl-filter{padding:.48rem .85rem;border-radius:6px;background:rgba(0,212,255,.06);border:1px solid rgba(0,212,255,.18);color:#e0f4ff;font-family:'Rajdhani',sans-serif;font-size:.85rem;outline:none;cursor:pointer;}
+.data-table{width:100%;border-collapse:collapse;}
+.data-table th{font-family:'Share Tech Mono',monospace;font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;color:rgba(200,230,255,.25);padding:.65rem .9rem;border-bottom:1px solid rgba(0,212,255,.08);text-align:left;white-space:nowrap;}
+.data-table td{padding:.8rem .9rem;border-bottom:1px solid rgba(0,212,255,.05);font-size:.86rem;vertical-align:middle;}
+.data-table tr:last-child td{border-bottom:none;}
+.data-table tbody tr{transition:background .2s;}
+.data-table tbody tr:hover td{background:rgba(0,212,255,.04);}
+.status-pill{display:inline-block;padding:.18rem .6rem;border-radius:3px;font-family:'Share Tech Mono',monospace;font-size:.62rem;letter-spacing:.07em;text-transform:uppercase;}
+.s-confirmed{background:rgba(0,255,136,.1);color:var(--neon-green);border:1px solid rgba(0,255,136,.2);}
+.s-pending{background:rgba(255,215,0,.1);color:var(--gold);border:1px solid rgba(255,215,0,.2);}
+.s-cancelled{background:rgba(255,0,153,.1);color:var(--neon-pink);border:1px solid rgba(255,0,153,.2);}
+.act-btn{padding:.28rem .65rem;border-radius:4px;font-family:'Share Tech Mono',monospace;font-size:.62rem;cursor:pointer;border:1px solid;transition:all .2s;margin-right:.3rem;}
+.act-view{border-color:rgba(0,212,255,.3);color:var(--neon-blue);background:rgba(0,212,255,.06);}
+.act-view:hover{background:rgba(0,212,255,.18);}
+.act-cancel{border-color:rgba(255,0,153,.3);color:var(--neon-pink);background:rgba(255,0,153,.06);}
+.act-cancel:hover{background:rgba(255,0,153,.18);}
+.act-confirm{border-color:rgba(0,255,136,.3);color:var(--neon-green);background:rgba(0,255,136,.06);}
+.act-confirm:hover{background:rgba(0,255,136,.18);}
+.tbl-pagination{display:flex;align-items:center;justify-content:space-between;margin-top:1rem;padding-top:.9rem;border-top:1px solid rgba(0,212,255,.07);}
+.pg-info{font-size:.75rem;color:rgba(200,230,255,.3);font-family:'Share Tech Mono',monospace;}
+.pg-btns{display:flex;gap:.4rem;}
+.pg-btn{padding:.3rem .7rem;border-radius:4px;background:rgba(0,212,255,.06);border:1px solid rgba(0,212,255,.15);color:rgba(200,230,255,.4);font-family:'Share Tech Mono',monospace;font-size:.68rem;cursor:pointer;transition:all .2s;}
+.pg-btn:hover,.pg-btn.cur{background:rgba(0,212,255,.18);border-color:var(--neon-blue);color:var(--neon-blue);}
+
+/* SLOT MANAGER */
+.slot-filter-row{display:flex;gap:.7rem;margin-bottom:1.2rem;flex-wrap:wrap;align-items:center;}
+.slot-filter-btn{padding:.42rem 1rem;border-radius:20px;font-family:'Rajdhani',sans-serif;font-weight:600;font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;border:1px solid;transition:all .25s;}
+.slot-filter-btn.all{border-color:rgba(0,212,255,.3);color:var(--neon-blue);background:rgba(0,212,255,.04);}
+.slot-filter-btn.all.active,.slot-filter-btn.all:hover{background:rgba(0,212,255,.18);}
+.slot-filter-btn.avail{border-color:rgba(0,255,136,.3);color:var(--neon-green);background:rgba(0,255,136,.04);}
+.slot-filter-btn.avail.active,.slot-filter-btn.avail:hover{background:rgba(0,255,136,.15);}
+.slot-filter-btn.booked{border-color:rgba(255,0,153,.3);color:var(--neon-pink);background:rgba(255,0,153,.04);}
+.slot-filter-btn.booked.active,.slot-filter-btn.booked:hover{background:rgba(255,0,153,.15);}
+.slot-filter-btn.blocked{border-color:rgba(255,215,0,.3);color:var(--gold);background:rgba(255,215,0,.04);}
+.slot-filter-btn.blocked.active,.slot-filter-btn.blocked:hover{background:rgba(255,215,0,.12);}
+.slots-admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:.85rem;}
+.slot-admin-card{padding:1.1rem;border-radius:10px;border:1px solid;transition:all .3s;cursor:pointer;position:relative;overflow:hidden;}
+.slot-admin-card.available{border-color:rgba(0,255,136,.2);background:rgba(0,255,136,.04);}
+.slot-admin-card.booked{border-color:rgba(255,0,153,.2);background:rgba(255,0,153,.04);}
+.slot-admin-card.blocked{border-color:rgba(255,215,0,.2);background:rgba(255,215,0,.04);}
+.slot-admin-card:hover{transform:translateY(-3px) scale(1.02);}
+.slot-time-text{font-family:'Orbitron',monospace;font-size:.92rem;font-weight:700;color:#fff;margin-bottom:.4rem;}
+.slot-status-row{display:flex;align-items:center;gap:.4rem;margin-bottom:.3rem;}
+.sdot{width:7px;height:7px;border-radius:50%;}
+.sdot.available{background:var(--neon-green);box-shadow:0 0 6px var(--neon-green);}
+.sdot.booked{background:var(--neon-pink);box-shadow:0 0 6px var(--neon-pink);}
+.sdot.blocked{background:var(--gold);box-shadow:0 0 6px var(--gold);}
+.slot-status-lbl{font-family:'Share Tech Mono',monospace;font-size:.65rem;color:rgba(200,230,255,.4);text-transform:uppercase;}
+.slot-player-name{font-size:.78rem;color:rgba(200,230,255,.4);margin-top:.2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.slot-actions{display:flex;gap:.4rem;margin-top:.7rem;}
+.slot-act-btn{flex:1;padding:.3rem;border-radius:4px;font-family:'Share Tech Mono',monospace;font-size:.58rem;cursor:pointer;border:1px solid;transition:all .2s;text-align:center;}
+
+/* LEADERBOARD ADMIN */
+.lb-admin-table{width:100%;border-collapse:collapse;}
+.lb-admin-table th{font-family:'Share Tech Mono',monospace;font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(200,230,255,.25);padding:.65rem 1rem;border-bottom:1px solid rgba(0,212,255,.08);text-align:left;}
+.lb-admin-table td{padding:.85rem 1rem;border-bottom:1px solid rgba(0,212,255,.05);font-size:.88rem;vertical-align:middle;}
+.lb-admin-table tbody tr:hover td{background:rgba(0,212,255,.04);}
+.lb-admin-table tr:last-child td{border-bottom:none;}
+.rank-badge{font-family:'Orbitron',monospace;font-size:.9rem;font-weight:700;}
+.rank-1{color:var(--gold);text-shadow:0 0 10px var(--gold);}
+.rank-2{color:#c0c0c0;}
+.rank-3{color:#cd7f32;}
+.score-text{font-family:'Share Tech Mono',monospace;color:var(--neon-blue);}
+.xp-col{display:flex;align-items:center;gap:.6rem;}
+.xp-bar-bg{width:70px;height:4px;background:rgba(0,255,136,.1);border-radius:2px;overflow:hidden;}
+.xp-bar-fill{height:100%;background:linear-gradient(90deg,var(--neon-green),var(--neon-blue));border-radius:2px;}
+.xp-val{font-family:'Share Tech Mono',monospace;font-size:.72rem;color:var(--neon-green);}
+
+/* NOTIFICATIONS */
+.notif-list{display:flex;flex-direction:column;gap:.8rem;}
+.notif-item{padding:1rem 1.2rem;border-radius:10px;border:1px solid rgba(0,212,255,.08);background:rgba(0,212,255,.03);display:flex;align-items:flex-start;gap:1rem;transition:all .3s;}
+.notif-item:hover{border-color:rgba(0,212,255,.22);background:rgba(0,212,255,.06);}
+.notif-item.unread{border-color:rgba(0,212,255,.22);background:rgba(0,212,255,.07);}
+.notif-icon-wrap{font-size:1.4rem;flex-shrink:0;margin-top:.1rem;}
+.notif-body h4{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.95rem;color:#fff;margin-bottom:.2rem;}
+.notif-body p{font-size:.82rem;color:rgba(200,230,255,.45);line-height:1.5;}
+.notif-time{margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:.65rem;color:rgba(200,230,255,.25);white-space:nowrap;flex-shrink:0;}
+.unread-dot{width:7px;height:7px;border-radius:50%;background:var(--neon-blue);box-shadow:0 0 6px var(--neon-blue);flex-shrink:0;margin-top:.6rem;}
+
+/* ACTIVITY */
+.activity-feed{display:flex;flex-direction:column;gap:.7rem;}
+.activity-item{display:flex;align-items:center;gap:.9rem;padding:.7rem;border-radius:8px;background:rgba(0,212,255,.03);border:1px solid rgba(0,212,255,.06);transition:background .25s;}
+.activity-item:hover{background:rgba(0,212,255,.06);}
+.act-icon-circle{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0;}
+.act-text{font-size:.84rem;color:rgba(200,230,255,.65);}
+.act-text strong{color:#fff;}
+.act-time{margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:.65rem;color:rgba(200,230,255,.22);flex-shrink:0;}
+
+/* SECTION HEADING */
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.1rem;}
+.sec-head h2{font-family:'Orbitron',monospace;font-size:.9rem;font-weight:700;color:#fff;}
+.see-all{font-family:'Share Tech Mono',monospace;font-size:.68rem;letter-spacing:.1em;color:var(--neon-blue);cursor:pointer;background:none;border:none;transition:opacity .3s;}
+.see-all:hover{opacity:.65;}
+
+/* EVENTS ADMIN */
+.events-admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.2rem;}
+.event-admin-card{padding:1.5rem;border-radius:12px;border:1px solid rgba(255,0,153,.15);background:rgba(255,0,153,.03);transition:all .3s;}
+.event-admin-card:hover{border-color:rgba(255,0,153,.35);transform:translateY(-3px);}
+.eac-top{display:flex;align-items:center;gap:1rem;margin-bottom:1rem;}
+.eac-icon{font-size:2rem;}
+.eac-name{font-family:'Orbitron',monospace;font-size:.88rem;font-weight:700;color:#fff;}
+.eac-date{font-size:.78rem;color:rgba(200,230,255,.45);margin-top:.2rem;}
+.eac-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-bottom:1rem;}
+.eac-stat-box{text-align:center;padding:.5rem;border-radius:6px;background:rgba(255,0,153,.06);border:1px solid rgba(255,0,153,.1);}
+.eac-stat-num{font-family:'Orbitron',monospace;font-size:1rem;font-weight:700;color:var(--neon-pink);}
+.eac-stat-lbl{font-size:.62rem;color:rgba(200,230,255,.3);font-family:'Share Tech Mono',monospace;letter-spacing:.08em;}
+.eac-actions{display:flex;gap:.6rem;}
+.eac-btn{flex:1;padding:.4rem;border-radius:6px;font-family:'Rajdhani',sans-serif;font-weight:600;font-size:.78rem;cursor:pointer;border:1px solid;transition:all .25s;text-align:center;text-transform:uppercase;letter-spacing:.05em;}
+.eac-edit{border-color:rgba(0,212,255,.3);color:var(--neon-blue);background:rgba(0,212,255,.06);}
+.eac-edit:hover{background:rgba(0,212,255,.18);}
+.eac-del{border-color:rgba(255,0,153,.3);color:var(--neon-pink);background:rgba(255,0,153,.06);}
+.eac-del:hover{background:rgba(255,0,153,.18);}
+
+/* SETTINGS */
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;}
+.settings-card{padding:1.6rem;border-radius:14px;border:1px solid rgba(0,212,255,.1);background:rgba(0,212,255,.03);}
+.settings-card h3{font-family:'Orbitron',monospace;font-size:.82rem;font-weight:700;color:#fff;margin-bottom:1.2rem;padding-bottom:.6rem;border-bottom:1px solid rgba(0,212,255,.08);}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:.65rem 0;border-bottom:1px solid rgba(0,212,255,.05);}
+.setting-row:last-child{border-bottom:none;}
+.setting-lbl h4{font-family:'Rajdhani',sans-serif;font-weight:600;font-size:.88rem;color:#fff;}
+.setting-lbl p{font-size:.75rem;color:rgba(200,230,255,.35);}
+.toggle-wrap{width:42px;height:22px;border-radius:11px;position:relative;cursor:pointer;transition:background .3s;flex-shrink:0;}
+.toggle-wrap.on{background:var(--neon-blue);}
+.toggle-wrap.off{background:rgba(200,230,255,.12);}
+.toggle-dot{position:absolute;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .28s cubic-bezier(.4,0,.2,1);box-shadow:0 1px 4px rgba(0,0,0,.4);}
+.toggle-wrap.on .toggle-dot{left:23px;}
+.toggle-wrap.off .toggle-dot{left:3px;}
+.form-field{margin-bottom:1rem;}
+.form-field label{display:block;font-family:'Share Tech Mono',monospace;font-size:.65rem;letter-spacing:.15em;color:rgba(200,230,255,.4);margin-bottom:.4rem;text-transform:uppercase;}
+.form-field input,.form-field select,.form-field textarea{width:100%;padding:.7rem .9rem;border-radius:7px;background:rgba(0,212,255,.06);border:1px solid rgba(0,212,255,.18);color:#e0f4ff;font-family:'Rajdhani',sans-serif;font-size:.9rem;outline:none;transition:all .3s;}
+.form-field input:focus,.form-field select:focus,.form-field textarea:focus{border-color:var(--neon-blue);box-shadow:0 0 0 3px rgba(0,212,255,.1);}
+.form-field select option{background:#060c14;}
+.save-btn{padding:.65rem 1.8rem;border-radius:7px;background:linear-gradient(135deg,var(--neon-blue),var(--neon-purple));border:none;color:#fff;font-family:'Orbitron',monospace;font-size:.72rem;font-weight:700;letter-spacing:.1em;cursor:pointer;transition:all .3s;margin-top:1.2rem;}
+.save-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,212,255,.4);}
+
+/* TOAST */
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);background:rgba(0,20,40,.95);border:1px solid rgba(0,255,136,.3);border-radius:10px;padding:.9rem 2rem;font-family:'Orbitron',monospace;font-size:.78rem;color:var(--neon-green);z-index:9999;animation:toastIn .35s ease;letter-spacing:.08em;}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(20px);}to{opacity:1;transform:translateX(-50%) translateY(0);}}
+
+@media(max-width:900px){
+  .sidebar{transform:translateX(-250px);}
+  .sidebar.open{transform:translateX(0);}
+  .admin-main{margin-left:0;}
+  .mobile-toggle{display:block;}
+  .charts-row{grid-template-columns:1fr;}
+  .settings-grid{grid-template-columns:1fr;}
+  .stats-grid{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div style="font-family:'Orbitron',monospace;font-size:1.6rem;font-weight:900;letter-spacing:.15em;background:linear-gradient(135deg,#00d4ff,#b200ff,#ff0099);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center;">⚡ NASSAA UTH HUB</div>
+  <div class="login-box">
+    <div class="login-logo">ADMIN PORTAL</div>
+    <div class="login-sub">▶ SECURE ACCESS REQUIRED</div>
+    <input class="login-input" type="text" id="lu" placeholder="Username" autocomplete="off">
+    <input class="login-input" type="password" id="lp" placeholder="Password" onkeydown="if(event.key==='Enter')tryLogin()">
+    <button class="login-btn" onclick="tryLogin()">ACCESS DASHBOARD →</button>
+    <div class="login-err" id="lerr">⚠️ Invalid credentials. Hint: admin / admin123</div>
+    <p style="font-size:.72rem;color:rgba(200,230,255,.18);margin-top:1rem;font-family:'Share Tech Mono',monospace;">Default: admin / admin123</p>
+  </div>
+</div>
+
+<!-- ADMIN APP -->
+<div id="admin-app">
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-main">⚡ NASSAA UTH HUB</div>
+      <div class="sidebar-logo-sub">ADMIN CONTROL CENTER</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">MAIN</div>
+      <div class="sidebar-item active" data-pg="dashboard"><span class="sb-icon">📊</span>Dashboard</div>
+      <div class="sidebar-item" data-pg="bookings"><span class="sb-icon">📅</span>Bookings<span class="sb-badge" id="booking-badge">0</span></div>
+      <div class="sidebar-item" data-pg="slots"><span class="sb-icon">⏱</span>Slot Manager</div>
+      <div class="sidebar-section-label">CONTENT</div>
+      <div class="sidebar-item" data-pg="events-admin"><span class="sb-icon">🎉</span>Events</div>
+      <div class="sidebar-item" data-pg="leaderboard-admin"><span class="sb-icon">🏆</span>Leaderboard</div>
+      <div class="sidebar-section-label">SYSTEM</div>
+      <div class="sidebar-item" data-pg="notifications"><span class="sb-icon">🔔</span>Notifications<span class="sb-badge">3</span></div>
+      <div class="sidebar-item" data-pg="settings-admin"><span class="sb-icon">⚙️</span>Settings</div>
+      <div class="sidebar-item" onclick="window.open('index.html','_blank')"><span class="sb-icon">🌐</span>View Site ↗</div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="admin-av">👤</div>
+      <div><div class="admin-info-name">Admin</div><div class="admin-info-role">SUPER ADMIN</div></div>
+      <button class="logout-btn" onclick="logout()" title="Logout">⏻</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <div class="topbar-left">
+        <button class="mobile-toggle" onclick="toggleSidebar()">☰</button>
+        <div class="topbar-title" id="topbar-title">Dashboard</div>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-clock" id="topbar-clock">--:--:--</div>
+        <a href="booking.html" target="_blank" class="topbar-btn">+ New Booking</a>
+        <a href="index.html" target="_blank" class="topbar-btn">🌐 Site</a>
+      </div>
+    </div>
+
+    <div class="admin-content">
+
+      <!-- ── DASHBOARD ── -->
+      <div class="admin-page active" id="pg-dashboard">
+        <div class="stats-grid" id="dash-stats"></div>
+        <div class="charts-row">
+          <div class="chart-card">
+            <div class="chart-title">BOOKINGS THIS WEEK</div>
+            <div class="chart-sub">Daily booking volume — last 7 days</div>
+            <div class="bar-chart" id="week-chart"></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">GAME POPULARITY</div>
+            <div class="chart-sub">By bookings this month</div>
+            <div class="donut-section">
+              <svg class="donut-svg" viewBox="0 0 100 100" width="120" height="120" id="donut-svg"></svg>
+              <div class="donut-legend" id="donut-legend"></div>
+            </div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:1.5rem;">
+          <div class="table-card">
+            <div class="sec-head"><h2>RECENT BOOKINGS</h2><button class="see-all" onclick="navigate('bookings')">View All →</button></div>
+            <table class="data-table" id="recent-bookings-table">
+              <thead><tr><th>ID</th><th>Name</th><th>Game</th><th>Slot</th><th>Status</th></tr></thead>
+              <tbody id="recent-bookings-body"></tbody>
+            </table>
+          </div>
+          <div class="table-card">
+            <div class="sec-head"><h2>LIVE ACTIVITY</h2><button class="see-all">Refresh ↺</button></div>
+            <div class="activity-feed" id="activity-feed"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── BOOKINGS ── -->
+      <div class="admin-page" id="pg-bookings">
+        <div class="table-card">
+          <div class="table-header">
+            <div class="table-title">ALL BOOKINGS</div>
+            <div class="table-controls">
+              <input class="tbl-search" placeholder="Search name, game, ID..." oninput="filterBookings(this.value)" id="booking-search">
+              <select class="tbl-filter" onchange="filterBookingStatus(this.value)">
+                <option value="">All Status</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Pending">Pending</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+              <button class="topbar-btn" onclick="exportBookings()">⬇ Export</button>
+            </div>
+          </div>
+          <table class="data-table">
+            <thead><tr><th>Booking ID</th><th>Name</th><th>Game</th><th>Date</th><th>Slot</th><th>Players</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="bookings-tbody"></tbody>
+          </table>
+          <div class="tbl-pagination">
+            <div class="pg-info" id="pg-info">Showing 0 bookings</div>
+            <div class="pg-btns" id="pg-btns"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SLOT MANAGER ── -->
+      <div class="admin-page" id="pg-slots">
+        <div class="table-card">
+          <div class="table-header">
+            <div class="table-title">SLOT MANAGER — TODAY</div>
+            <div class="table-controls">
+              <input type="date" class="tbl-search" id="slot-date-pick" style="width:160px;">
+              <select class="tbl-filter" id="slot-game-pick">
+                <option>All Games</option>
+                <option>Bowling</option><option>VR Showdown</option><option>Arcade Zone</option>
+                <option>Racing Sim</option><option>Boxing VR</option><option>Laser Tag</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;gap:1.5rem;margin-bottom:1.2rem;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:.5rem;font-size:.82rem;color:rgba(200,230,255,.5);"><span style="width:10px;height:10px;border-radius:50%;background:var(--neon-green);display:inline-block;box-shadow:0 0 6px var(--neon-green);"></span>Available</div>
+            <div style="display:flex;align-items:center;gap:.5rem;font-size:.82rem;color:rgba(200,230,255,.5);"><span style="width:10px;height:10px;border-radius:50%;background:var(--neon-pink);display:inline-block;box-shadow:0 0 6px var(--neon-pink);"></span>Booked</div>
+            <div style="display:flex;align-items:center;gap:.5rem;font-size:.82rem;color:rgba(200,230,255,.5);"><span style="width:10px;height:10px;border-radius:50%;background:var(--gold);display:inline-block;box-shadow:0 0 6px var(--gold);"></span>Blocked</div>
+            <div style="margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:.75rem;color:rgba(200,230,255,.35);">Click a slot to toggle its status</div>
+          </div>
+          <div class="slots-admin-grid" id="slots-admin-grid"></div>
+        </div>
+      </div>
+
+      <!-- ── EVENTS ADMIN ── -->
+      <div class="admin-page" id="pg-events-admin">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:1.2rem;">
+          <button class="topbar-btn" onclick="showToast('Event creation form coming soon! 🎉')">+ Create Event</button>
+        </div>
+        <div class="events-admin-grid" id="events-admin-grid"></div>
+      </div>
+
+      <!-- ── LEADERBOARD ADMIN ── -->
+      <div class="admin-page" id="pg-leaderboard-admin">
+        <div class="table-card">
+          <div class="table-header">
+            <div class="table-title">LEADERBOARD MANAGEMENT</div>
+            <div class="table-controls">
+              <button class="topbar-btn" onclick="showToast('Adding new player... 👾')">+ Add Player</button>
+              <button class="topbar-btn" onclick="showToast('Scores reset! 🔄')">↺ Reset Scores</button>
+            </div>
+          </div>
+          <table class="lb-admin-table">
+            <thead><tr><th>Rank</th><th>Player</th><th>Game</th><th>Score</th><th>XP</th><th>Badge</th><th>Actions</th></tr></thead>
+            <tbody id="lb-admin-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── NOTIFICATIONS ── -->
+      <div class="admin-page" id="pg-notifications">
+        <div class="table-card">
+          <div class="table-header">
+            <div class="table-title">NOTIFICATIONS</div>
+            <div class="table-controls">
+              <button class="topbar-btn" onclick="markAllRead()">✓ Mark All Read</button>
+            </div>
+          </div>
+          <div class="notif-list" id="notif-list"></div>
+        </div>
+      </div>
+
+      <!-- ── SETTINGS ── -->
+      <div class="admin-page" id="pg-settings-admin">
+        <div class="settings-grid">
+          <div class="settings-card">
+            <h3>VENUE SETTINGS</h3>
+            <div class="form-field"><label>Venue Name</label><input value="Nassaa Uth Hub"></div>
+            <div class="form-field"><label>Location</label><input value="Besant Nagar, Chennai 600090"></div>
+            <div class="form-field"><label>Phone</label><input value="+91 98765 43210"></div>
+            <div class="form-field"><label>Email</label><input value="hello@nassaauthhub.in"></div>
+            <div class="form-field"><label>Opening Hours</label><input value="10:00 AM – 11:00 PM"></div>
+            <button class="save-btn" onclick="showToast('Venue settings saved! ✅')">SAVE CHANGES</button>
+          </div>
+          <div class="settings-card">
+            <h3>BOOKING SETTINGS</h3>
+            <div class="setting-row">
+              <div class="setting-lbl"><h4>Online Bookings</h4><p>Accept bookings through website</p></div>
+              <div class="toggle-wrap on" onclick="toggleSetting(this)"><div class="toggle-dot"></div></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-lbl"><h4>SMS Confirmations</h4><p>Send SMS on booking confirm</p></div>
+              <div class="toggle-wrap on" onclick="toggleSetting(this)"><div class="toggle-dot"></div></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-lbl"><h4>Email Receipts</h4><p>Send email booking receipt</p></div>
+              <div class="toggle-wrap on" onclick="toggleSetting(this)"><div class="toggle-dot"></div></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-lbl"><h4>Auto-Cancel Unpaid</h4><p>Cancel unpaid slots after 30 min</p></div>
+              <div class="toggle-wrap off" onclick="toggleSetting(this)"><div class="toggle-dot"></div></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-lbl"><h4>Maintenance Mode</h4><p>Disable booking for all users</p></div>
+              <div class="toggle-wrap off" onclick="toggleSetting(this)"><div class="toggle-dot"></div></div>
+            </div>
+            <div class="form-field" style="margin-top:1.2rem;"><label>Max Advance Booking (days)</label><input type="number" value="14"></div>
+            <button class="save-btn" onclick="showToast('Booking settings saved! ✅')">SAVE CHANGES</button>
+          </div>
+          <div class="settings-card">
+            <h3>NOTIFICATION SETTINGS</h3>
+            <div class="setting-row">
+              <div class="setting-lbl"><h4>New Booking Alert</h4><p>Get notified on every new booking</p></div>
+              <div class="toggle-wrap on" onclick="toggleSetting(this)"><div class="toggle-dot"></div></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-lbl"><h4>Cancellation Alert</h4><p>Notify when booking is cancelled</p></div>
+              <div class="toggle-wrap on" onclick="toggleSetting(this)"><div class="toggle-dot"></div></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-lbl"><h4>Daily Summary Email</h4><p>Receive daily booking summary</p></div>
+              <div class="toggle-wrap off" onclick="toggleSetting(this)"><div class="toggle-dot"></div></div>
+            </div>
+            <div class="form-field" style="margin-top:1.2rem;"><label>Admin Email for Alerts</label><input type="email" value="admin@nassaauthhub.in"></div>
+            <button class="save-btn" onclick="showToast('Notification settings saved! ✅')">SAVE CHANGES</button>
+          </div>
+          <div class="settings-card">
+            <h3>CHANGE PASSWORD</h3>
+            <div class="form-field"><label>Current Password</label><input type="password" placeholder="Enter current password"></div>
+            <div class="form-field"><label>New Password</label><input type="password" placeholder="Enter new password"></div>
+            <div class="form-field"><label>Confirm New Password</label><input type="password" placeholder="Confirm new password"></div>
+            <button class="save-btn" onclick="showToast('Password updated! 🔐')">UPDATE PASSWORD</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /admin-content -->
+  </div><!-- /admin-main -->
+</div><!-- /admin-app -->
+
+<script>
+// ── AUTH ──
+const CREDS={user:'admin',pass:'admin123'};
+function tryLogin(){
+  const u=document.getElementById('lu').value.trim();
+  const p=document.getElementById('lp').value.trim();
+  const err=document.getElementById('lerr');
+  if(u===CREDS.user&&p===CREDS.pass){
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('admin-app').classList.add('visible');
+    initDashboard();
+  } else {
+    err.style.display='block';
+    document.getElementById('lp').value='';
+    document.getElementById('lp').style.borderColor='var(--neon-pink)';
+    setTimeout(()=>{document.getElementById('lp').style.borderColor='';},1000);
+  }
+}
+function logout(){
+  document.getElementById('admin-app').classList.remove('visible');
+  document.getElementById('login-screen').classList.remove('hidden');
+  document.getElementById('lu').value='';document.getElementById('lp').value='';
+}
+
+// ── CLOCK ──
+function updateClock(){
+  const now=new Date();
+  document.getElementById('topbar-clock').textContent=now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+setInterval(updateClock,1000);updateClock();
+
+// ── SIDEBAR MOBILE ──
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');}
+
+// ── NAVIGATION ──
+const pageTitles={dashboard:'Dashboard',bookings:'Bookings',slots:'Slot Manager','events-admin':'Events','leaderboard-admin':'Leaderboard',notifications:'Notifications','settings-admin':'Settings'};
+function navigate(pg){
+  document.querySelectorAll('.sidebar-item').forEach(i=>{i.classList.toggle('active',i.dataset.pg===pg);});
+  document.querySelectorAll('.admin-page').forEach(p=>{p.classList.toggle('active',p.id==='pg-'+pg);});
+  document.getElementById('topbar-title').textContent=pageTitles[pg]||pg;
+  document.getElementById('sidebar').classList.remove('open');
+  if(pg==='bookings')renderBookingsTable();
+  if(pg==='slots')renderSlotsAdmin();
+  if(pg==='events-admin')renderEventsAdmin();
+  if(pg==='leaderboard-admin')renderLBAdmin();
+  if(pg==='notifications')renderNotifications();
+}
+document.querySelectorAll('.sidebar-item[data-pg]').forEach(item=>{
+  item.addEventListener('click',()=>navigate(item.dataset.pg));
+});
+
+// ── SAMPLE DATA ──
+const sampleBookings=[
+  {id:'NUH-A1B2C3',name:'Rahul Kumar',game:'🎳 Bowling',date:'2025-03-15',time:'10:00 AM',players:'2',price:'₹250',status:'Confirmed',email:'rahul@email.com',phone:'+91 98001 11111'},
+  {id:'NUH-D4E5F6',name:'Priya Sharma',game:'🥽 VR Showdown',date:'2025-03-15',time:'2:00 PM',players:'1',price:'₹350',status:'Confirmed',email:'priya@email.com',phone:'+91 98002 22222'},
+  {id:'NUH-G7H8I9',name:'Arun Vijay',game:'🎯 Laser Tag',date:'2025-03-16',time:'4:00 PM',players:'4',price:'₹400',status:'Pending',email:'arun@email.com',phone:'+91 98003 33333'},
+  {id:'NUH-J1K2L3',name:'Deepika R',game:'🏎 Racing Sim',date:'2025-03-16',time:'6:00 PM',players:'1',price:'₹300',status:'Confirmed',email:'deepika@email.com',phone:'+91 98004 44444'},
+  {id:'NUH-M4N5O6',name:'Karthik S',game:'🥊 Boxing VR',date:'2025-03-17',time:'11:00 AM',players:'2',price:'₹300',status:'Cancelled',email:'karthik@email.com',phone:'+91 98005 55555'},
+  {id:'NUH-P7Q8R9',name:'Meena L',game:'🎤 Karaoke',date:'2025-03-17',time:'7:00 PM',players:'4',price:'₹600',status:'Confirmed',email:'meena@email.com',phone:'+91 98006 66666'},
+  {id:'NUH-S1T2U3',name:'Vijay K',game:'🎱 Pool Table',date:'2025-03-18',time:'3:00 PM',players:'2',price:'₹150',status:'Pending',email:'vijay@email.com',phone:'+91 98007 77777'},
+  {id:'NUH-V4W5X6',name:'Sunita M',game:'🕹 Arcade Zone',date:'2025-03-18',time:'5:00 PM',players:'3',price:'₹200',status:'Confirmed',email:'sunita@email.com',phone:'+91 98008 88888'},
+];
+
+// ── INIT DASHBOARD ──
+function initDashboard(){
+  // Load from localStorage
+  const stored=JSON.parse(localStorage.getItem('nuh_bookings')||'[]');
+  const allBookings=[...sampleBookings,...stored];
+  // Update badge
+  const pendingCount=allBookings.filter(b=>b.status==='Pending').length;
+  document.getElementById('booking-badge').textContent=pendingCount;
+  // Stats
+  renderStats(allBookings);
+  renderWeekChart();
+  renderDonut();
+  renderRecentBookings(allBookings);
+  renderActivityFeed();
+}
+
+function renderStats(bookings){
+  const total=bookings.length;
+  const confirmed=bookings.filter(b=>b.status==='Confirmed').length;
+  const revenue=bookings.filter(b=>b.status==='Confirmed').reduce((s,b)=>{
+    const n=parseInt((b.price||'0').replace(/[^0-9]/g,''));return s+n;},0);
+  const cancelled=bookings.filter(b=>b.status==='Cancelled').length;
+  const stats=[
+    {icon:'📅',num:total,label:'Total Bookings',change:'↑ 12% this week',changeType:'up',color:'blue'},
+    {icon:'✅',num:confirmed,label:'Confirmed',change:'↑ 8% vs last week',changeType:'up',color:'green'},
+    {icon:'💰',num:'₹'+revenue.toLocaleString('en-IN'),label:'Revenue Today',change:'↑ 24% vs yesterday',changeType:'up',color:'gold'},
+    {icon:'❌',num:cancelled,label:'Cancellations',change:'↓ 3% this week',changeType:'down',color:'pink'},
+  ];
+  const sg=document.getElementById('dash-stats');sg.innerHTML='';
+  stats.forEach((s,i)=>{
+    const d=document.createElement('div');d.className=`stat-card ${s.color}`;
+    d.innerHTML=`<div class="stat-icon">${s.icon}</div><div class="stat-num">${s.num}</div><div class="stat-label">${s.label}</div><div class="stat-change ${s.changeType==='down'?'down':''}">${s.change}</div>`;
+    d.style.opacity='0';d.style.transform='translateY(20px)';d.style.transition=`all .5s ease ${i*.1}s`;
+    sg.appendChild(d);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.opacity='1';d.style.transform='translateY(0)';}));
+  });
+}
+
+function renderWeekChart(){
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const vals=[8,12,6,15,20,28,18];
+  const max=Math.max(...vals);
+  const colors=['#00d4ff','#00d4ff','#00d4ff','#b200ff','#b200ff','#ff0099','#ff0099'];
+  const bc=document.getElementById('week-chart');bc.innerHTML='';
+  days.forEach((d,i)=>{
+    const col=document.createElement('div');col.className='bar-col';
+    const bar=document.createElement('div');bar.className='bar-inner';
+    bar.style.background=`linear-gradient(180deg,${colors[i]},${colors[i]}44)`;
+    bar.style.height='4px';bar.dataset.tip=vals[i]+' bookings';
+    col.innerHTML=`<div class="bar-lbl" style="margin-top:auto">${d}</div>`;
+    col.insertBefore(bar,col.firstChild);bc.appendChild(col);
+    setTimeout(()=>{bar.style.height=Math.max(4,(vals[i]/max)*120)+'px';},300+i*80);
+  });
+}
+
+function renderDonut(){
+  const data=[
+    {label:'Bowling',pct:32,color:'#00d4ff'},
+    {label:'VR',pct:28,color:'#b200ff'},
+    {label:'Arcade',pct:18,color:'#ff0099'},
+    {label:'Laser Tag',pct:14,color:'#00ff88'},
+    {label:'Other',pct:8,color:'#ffd700'},
+  ];
+  const svg=document.getElementById('donut-svg');
+  const leg=document.getElementById('donut-legend');
+  svg.innerHTML='';leg.innerHTML='';
+  let cumulative=0;
+  const cx=50,cy=50,r=38,stroke=14;
+  data.forEach(d=>{
+    const angle=d.pct/100*360;
+    const start=cumulative*Math.PI/180;
+    const end=(cumulative+angle)*Math.PI/180;
+    const x1=cx+r*Math.cos(start-Math.PI/2),y1=cy+r*Math.sin(start-Math.PI/2);
+    const x2=cx+r*Math.cos(end-Math.PI/2),y2=cy+r*Math.sin(end-Math.PI/2);
+    const large=angle>180?1:0;
+    const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d',`M ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2}`);
+    path.setAttribute('fill','none');path.setAttribute('stroke',d.color);
+    path.setAttribute('stroke-width',stroke);path.setAttribute('stroke-linecap','round');
+    svg.appendChild(path);
+    // Legend
+    const li=document.createElement('div');li.className='leg-item';
+    li.innerHTML=`<span class="leg-dot" style="background:${d.color}"></span><span class="leg-label">${d.label}</span><span class="leg-pct">${d.pct}%</span>`;
+    leg.appendChild(li);
+    cumulative+=angle;
+  });
+  // Center text
+  const txt=document.createElementNS('http://www.w3.org/2000/svg','text');
+  txt.setAttribute('x','50');txt.setAttribute('y','46');txt.setAttribute('text-anchor','middle');
+  txt.setAttribute('font-family','Orbitron,monospace');txt.setAttribute('font-size','10');
+  txt.setAttribute('font-weight','900');txt.setAttribute('fill','#00d4ff');txt.textContent='GAMES';
+  svg.appendChild(txt);
+}
+
+function renderRecentBookings(bookings){
+  const tbody=document.getElementById('recent-bookings-body');tbody.innerHTML='';
+  bookings.slice(0,5).forEach(b=>{
+    const tr=document.createElement('tr');
+    const sc=b.status==='Confirmed'?'s-confirmed':b.status==='Pending'?'s-pending':'s-cancelled';
+    tr.innerHTML=`<td style="font-family:'Share Tech Mono',monospace;font-size:.72rem;color:var(--neon-blue)">${b.id}</td><td>${b.name}</td><td>${b.game}</td><td style="font-size:.8rem">${b.time}</td><td><span class="status-pill ${sc}">${b.status}</span></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderActivityFeed(){
+  const activities=[
+    {icon:'🎮',bg:'rgba(0,212,255,.1)',text:'<strong>Rahul Kumar</strong> booked Bowling for 10AM',time:'2m ago'},
+    {icon:'💰',bg:'rgba(0,255,136,.1)',text:'Payment of <strong>₹350</strong> received from Priya',time:'8m ago'},
+    {icon:'❌',bg:'rgba(255,0,153,.1)',text:'<strong>Karthik S</strong> cancelled VR booking',time:'15m ago'},
+    {icon:'🎉',bg:'rgba(178,0,255,.1)',text:'New event registration: <strong>Bowling Champ</strong>',time:'1h ago'},
+    {icon:'⭐',bg:'rgba(255,215,0,.1)',text:'5-star review from <strong>Deepika R</strong>',time:'2h ago'},
+  ];
+  const feed=document.getElementById('activity-feed');feed.innerHTML='';
+  activities.forEach((a,i)=>{
+    const d=document.createElement('div');d.className='activity-item';
+    d.innerHTML=`<div class="act-icon-circle" style="background:${a.bg}">${a.icon}</div><div class="act-text">${a.text}</div><div class="act-time">${a.time}</div>`;
+    d.style.opacity='0';d.style.transition=`opacity .4s ease ${i*.08}s`;
+    feed.appendChild(d);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.opacity='1';}));
+  });
+}
+
+// ── BOOKINGS TABLE ──
+let bookingsData=[];
+let bPage=1;const bPerPage=8;
+function renderBookingsTable(filter='',statusFilter=''){
+  const stored=JSON.parse(localStorage.getItem('nuh_bookings')||'[]');
+  bookingsData=[...sampleBookings,...stored];
+  let filtered=bookingsData.filter(b=>{
+    const q=filter.toLowerCase();
+    const matchQ=!q||(b.name.toLowerCase().includes(q)||b.id.toLowerCase().includes(q)||b.game.toLowerCase().includes(q));
+    const matchS=!statusFilter||b.status===statusFilter;
+    return matchQ&&matchS;
+  });
+  const tbody=document.getElementById('bookings-tbody');tbody.innerHTML='';
+  const start=(bPage-1)*bPerPage,end=start+bPerPage;
+  filtered.slice(start,end).forEach(b=>{
+    const sc=b.status==='Confirmed'?'s-confirmed':b.status==='Pending'?'s-pending':'s-cancelled';
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td style="font-family:'Share Tech Mono',monospace;font-size:.7rem;color:var(--neon-blue)">${b.id}</td>
+      <td><strong>${b.name}</strong><div style="font-size:.72rem;color:rgba(200,230,255,.35)">${b.phone||''}</div></td>
+      <td>${b.game}</td>
+      <td style="font-size:.82rem">${b.date||''}</td>
+      <td style="font-family:'Share Tech Mono',monospace;font-size:.75rem">${b.time||''}</td>
+      <td style="text-align:center">${b.players||1}</td>
+      <td style="font-family:'Orbitron',monospace;font-size:.8rem;color:var(--neon-green)">${b.price}</td>
+      <td><span class="status-pill ${sc}">${b.status}</span></td>
+      <td>
+        <button class="act-btn act-view" onclick="showToast('Viewing booking ${b.id}')">View</button>
+        ${b.status==='Pending'?`<button class="act-btn act-confirm" onclick="confirmB('${b.id}')">Confirm</button>`:''}
+        ${b.status!=='Cancelled'?`<button class="act-btn act-cancel" onclick="cancelB('${b.id}')">Cancel</button>`:''}
+      </td>`;
+    tbody.appendChild(tr);
+  });
+  document.getElementById('pg-info').textContent=`Showing ${Math.min(end,filtered.length)} of ${filtered.length} bookings`;
+  // Pagination
+  const pgBtns=document.getElementById('pg-btns');pgBtns.innerHTML='';
+  const totalPages=Math.ceil(filtered.length/bPerPage);
+  for(let i=1;i<=totalPages;i++){
+    const btn=document.createElement('button');btn.className='pg-btn'+(i===bPage?' cur':'');
+    btn.textContent=i;btn.onclick=()=>{bPage=i;renderBookingsTable(document.getElementById('booking-search').value);};
+    pgBtns.appendChild(btn);
+  }
+}
+function filterBookings(q){bPage=1;renderBookingsTable(q,document.querySelector('.tbl-filter').value);}
+function filterBookingStatus(s){bPage=1;renderBookingsTable(document.getElementById('booking-search').value,s);}
+function confirmB(id){
+  const stored=JSON.parse(localStorage.getItem('nuh_bookings')||'[]');
+  stored.forEach(b=>{if(b.id===id)b.status='Confirmed';});
+  localStorage.setItem('nuh_bookings',JSON.stringify(stored));
+  renderBookingsTable();showToast('Booking '+id+' confirmed! ✅');
+}
+function cancelB(id){
+  const stored=JSON.parse(localStorage.getItem('nuh_bookings')||'[]');
+  stored.forEach(b=>{if(b.id===id)b.status='Cancelled';});
+  localStorage.setItem('nuh_bookings',JSON.stringify(stored));
+  renderBookingsTable();showToast('Booking '+id+' cancelled.');
+}
+function exportBookings(){
+  const stored=JSON.parse(localStorage.getItem('nuh_bookings')||'[]');
+  const all=[...sampleBookings,...stored];
+  const csv=['ID,Name,Game,Date,Time,Players,Price,Status',...all.map(b=>`${b.id},${b.name},${b.game},${b.date||''},${b.time||''},${b.players||1},${b.price},${b.status}`)].join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='nuh_bookings.csv';a.click();
+  showToast('Bookings exported! ⬇');
+}
+
+// ── SLOTS ADMIN ──
+const slotTimes=['10:00 AM','11:00 AM','12:00 PM','1:00 PM','2:00 PM','3:00 PM','4:00 PM','5:00 PM','6:00 PM','7:00 PM','8:00 PM','9:00 PM'];
+const slotStates=['available','available','booked','available','available','booked','available','available','available','booked','available','available'];
+const slotPlayers=['','','Rahul K','','','Priya S','','','','Deepika R','',''];
+function renderSlotsAdmin(){
+  const grid=document.getElementById('slots-admin-grid');grid.innerHTML='';
+  const today=new Date().toISOString().split('T')[0];
+  const dp=document.getElementById('slot-date-pick');if(!dp.value)dp.value=today;
+  slotTimes.forEach((t,i)=>{
+    const state=slotStates[i];
+    const card=document.createElement('div');card.className=`slot-admin-card ${state}`;
+    card.innerHTML=`
+      <div class="slot-time-text">${t}</div>
+      <div class="slot-status-row"><span class="sdot ${state}"></span><span class="slot-status-lbl">${state.toUpperCase()}</span></div>
+      ${slotPlayers[i]?`<div class="slot-player-name">👤 ${slotPlayers[i]}</div>`:''}
+      <div class="slot-actions">
+        ${state==='available'?`<button class="slot-act-btn" style="border-color:rgba(255,215,0,.3);color:var(--gold);background:rgba(255,215,0,.06);" onclick="cycleSlot(${i})">Block</button>`:''}
+        ${state==='booked'?`<button class="slot-act-btn" style="border-color:rgba(0,212,255,.3);color:var(--neon-blue);background:rgba(0,212,255,.06);" onclick="cycleSlot(${i})">View</button>`:''}
+        ${state==='blocked'?`<button class="slot-act-btn" style="border-color:rgba(0,255,136,.3);color:var(--neon-green);background:rgba(0,255,136,.06);" onclick="cycleSlot(${i})">Open</button>`:''}
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+function cycleSlot(i){
+  const cycle={available:'blocked',blocked:'available',booked:'available'};
+  slotStates[i]=cycle[slotStates[i]];
+  if(slotStates[i]==='available')slotPlayers[i]='';
+  renderSlotsAdmin();
+  showToast(`Slot ${slotTimes[i]} → ${slotStates[i].toUpperCase()}`);
+}
+
+// ── EVENTS ADMIN ──
+function renderEventsAdmin(){
+  const evs=[
+    {icon:'🏆',name:'BOWLING CHAMPIONSHIP',date:'March 22, 2025',registered:25,capacity:32,prize:'₹25,000'},
+    {icon:'🥽',name:'VR MARATHON NIGHT',date:'March 29, 2025',registered:14,capacity:20,prize:'₹15,000'},
+    {icon:'🎮',name:'RETRO ARCADE WARS',date:'April 5, 2025',registered:8,capacity:40,prize:'₹8,000'},
+    {icon:'🎯',name:'LASER TAG CHAMPIONSHIP',date:'April 12, 2025',registered:12,capacity:32,prize:'₹12,000'},
+  ];
+  const grid=document.getElementById('events-admin-grid');grid.innerHTML='';
+  evs.forEach(ev=>{
+    const d=document.createElement('div');d.className='event-admin-card';
+    d.innerHTML=`
+      <div class="eac-top"><div class="eac-icon">${ev.icon}</div><div><div class="eac-name">${ev.name}</div><div class="eac-date">📅 ${ev.date}</div></div></div>
+      <div class="eac-stats">
+        <div class="eac-stat-box"><div class="eac-stat-num">${ev.registered}</div><div class="eac-stat-lbl">Registered</div></div>
+        <div class="eac-stat-box"><div class="eac-stat-num">${ev.capacity}</div><div class="eac-stat-lbl">Capacity</div></div>
+        <div class="eac-stat-box"><div class="eac-stat-num">${ev.prize}</div><div class="eac-stat-lbl">Prize</div></div>
+      </div>
+      <div class="eac-actions">
+        <button class="eac-btn eac-edit" onclick="showToast('Editing ${ev.name}...')">Edit</button>
+        <button class="eac-btn eac-del" onclick="showToast('${ev.name} removed.')">Delete</button>
+      </div>`;
+    grid.appendChild(d);
+  });
+}
+
+// ── LEADERBOARD ADMIN ──
+function renderLBAdmin(){
+  const data=[
+    {rank:1,emoji:'👑',name:'Arjun_X99',game:'Bowling',score:'148,900',xp:9800,xpPct:98,badge:'LEGEND'},
+    {rank:2,emoji:'🎮',name:'PixelKing_CN',game:'VR Showdown',score:'132,450',xp:8600,xpPct:86,badge:'PRO'},
+    {rank:3,emoji:'⚡',name:'StrikeQueen',game:'Arcade',score:'119,200',xp:7900,xpPct:79,badge:'PRO'},
+    {rank:4,emoji:'🎯',name:'Vikram_FPS',game:'Laser Tag',score:'98,550',xp:6200,xpPct:62,badge:'PRO'},
+    {rank:5,emoji:'🔥',name:'NeonRacer22',game:'Racing Sim',score:'87,100',xp:5400,xpPct:54,badge:'PRO'},
+    {rank:6,emoji:'🕹',name:'ArcadeGod',game:'Arcade',score:'74,800',xp:4100,xpPct:41,badge:'PRO'},
+  ];
+  const tbody=document.getElementById('lb-admin-tbody');tbody.innerHTML='';
+  data.forEach(p=>{
+    const rclass=p.rank<=3?`rank-${p.rank}`:'';
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td><span class="rank-badge ${rclass}">${p.rank<=3?['🥇','🥈','🥉'][p.rank-1]:'#'+p.rank}</span></td>
+      <td><span style="margin-right:.5rem">${p.emoji}</span><strong>${p.name}</strong></td>
+      <td style="font-size:.82rem;color:rgba(200,230,255,.5)">${p.game}</td>
+      <td class="score-text">${p.score}</td>
+      <td><div class="xp-col"><div class="xp-bar-bg"><div class="xp-bar-fill" style="width:${p.xpPct}%"></div></div><span class="xp-val">${p.xp}</span></div></td>
+      <td><span class="status-pill ${p.badge==='LEGEND'?'s-pending':'s-confirmed'}">${p.badge}</span></td>
+      <td>
+        <button class="act-btn act-view" onclick="showToast('Editing ${p.name}')">Edit</button>
+        <button class="act-btn act-cancel" onclick="showToast('${p.name} removed.')">Remove</button>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// ── NOTIFICATIONS ──
+const notifData=[
+  {unread:true,icon:'📅',title:'New Booking Received',text:'Rahul Kumar booked Bowling Arena for March 20 at 10:00 AM — ₹250',time:'2 min ago'},
+  {unread:true,icon:'⚠️',title:'Low Capacity Warning',text:'Bowling Championship has only 7 spots remaining. Consider extending capacity.',time:'18 min ago'},
+  {unread:true,icon:'❌',title:'Booking Cancelled',text:'Karthik S cancelled Boxing VR booking for March 17. Slot is now available.',time:'45 min ago'},
+  {unread:false,icon:'💰',title:'Payment Confirmed',text:'₹350 received from Priya Sharma for VR Showdown session on March 15.',time:'1 hr ago'},
+  {unread:false,icon:'⭐',title:'New Review Submitted',text:'Deepika R left a 5-star review: "Amazing experience, will come back again!"',time:'2 hrs ago'},
+  {unread:false,icon:'🎉',title:'Event Registration',text:'New registration for Bowling Championship: Arjun_X99 (Team of 2)',time:'3 hrs ago'},
+];
+function renderNotifications(){
+  const nl=document.getElementById('notif-list');nl.innerHTML='';
+  notifData.forEach((n,i)=>{
+    const d=document.createElement('div');d.className='notif-item'+(n.unread?' unread':'');
+    d.innerHTML=`
+      ${n.unread?'<div class="unread-dot"></div>':''}
+      <div class="notif-icon-wrap">${n.icon}</div>
+      <div class="notif-body"><h4>${n.title}</h4><p>${n.text}</p></div>
+      <div class="notif-time">${n.time}</div>`;
+    d.addEventListener('click',()=>{n.unread=false;d.classList.remove('unread');d.querySelector('.unread-dot')?.remove();});
+    nl.appendChild(d);
+  });
+}
+function markAllRead(){notifData.forEach(n=>n.unread=false);renderNotifications();showToast('All notifications marked as read ✓');}
+
+// ── TOGGLE SETTINGS ──
+function toggleSetting(el){el.classList.toggle('on');el.classList.toggle('off');}
+
+// ── TOAST ──
+function showToast(msg){
+  const t=document.createElement('div');t.className='toast';t.textContent=msg;
+  document.body.appendChild(t);setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .4s';setTimeout(()=>t.remove(),400);},2800);
+}
+
+// ── SLOT DATE PICKER ──
+document.addEventListener('change',e=>{if(e.target.id==='slot-date-pick')renderSlotsAdmin();});
+</script>
+</body>
+</html>
